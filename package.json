@@ -1,0 +1,39 @@
+{
+  "name": "@local/ottoplex-harness-brand",
+  "version": "1.1.4",
+  "private": true,
+  "type": "module",
+  "description": "OttoPlex branding and cinematic startup screen for the DeepSeek Harness Web UI",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.png"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.png",
+    "lib/**/*",
+    "scripts/build-preview.mjs",
+    "THIRD_PARTY_NOTICES.md",
+    "THIRD_PARTY_LICENSE-dsh-startup-screen.txt"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    }
+  }
+}

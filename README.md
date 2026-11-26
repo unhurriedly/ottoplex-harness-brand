@@ -1,0 +1,44 @@
+# OttoPlex Harness Brand
+
+OttoPlex 的 DeepSeek Harness 品牌插件：替换侧栏和新会话页的标识，并在进入工作区前播放可交互的启动动画。当前发行版为 **v1.1.4**，已适配 DeepSeek Harness Desktop **0.2.2-rc.5**。本项目不是独立桌面应用，也不需要发布到 npm。
+
+## 从 GitHub 安装
+
+1. 打开 [v1.1.4 发布页](https://github.com/unhurriedly/ottoplex-harness-brand/releases/tag/v1.1.4)，下载 **Source code (tar.gz)**。把它解压到一个长期保留的目录。以下是 macOS/Linux 上的等价命令（需要 GitHub CLI、tar）：
+
+   ```sh
+   DEST="$HOME/.local/share/ottoplex-harness-brand/v1.1.4"
+   mkdir -p "$DEST"
+   gh api repos/unhurriedly/ottoplex-harness-brand/tarball/v1.1.4 > "$DEST/source.tar.gz" && tar -xzf "$DEST/source.tar.gz" -C "$DEST" --strip-components=1
+   ```
+
+2. 在 Harness 对话中发送下面的安装请求。若手动下载，请将目录换成解压后**含有 `package.json`** 的实际路径：
+
+   > 请用插件管理器从 `~/.local/share/ottoplex-harness-brand/v1.1.4` 安装并启用 OttoPlex 品牌插件。如果已安装同名的本地开发版，请先确认新目录完整，再移除旧 bundle `@local/ottoplex-harness-brand` 并从新目录重新安装。保留启动动画配置。
+
+3. 在 **设置 → 插件** 中确认 `@local/ottoplex-harness-brand` 已启用；打开 **设置 → 启动动画 → 立即预览**，应看到 OttoPlex 标识。按 `Esc` 可跳过。预览不会切换当前页面。
+
+完整客户端已随发行版提交，安装时不需要构建。**安装后请保留解压目录**：本地目录安装可能使用链接。如果还启用了独立的 `dsh-startup-screen`，请停用它，避免两套启动动画叠加。
+
+## 可配置行为
+
+- 侧栏显示 **OttoPlex HARNESS**，新会话页显示 **具身智能通用大脑**。
+- 启动动画支持浅色/深色主题、播放频率、速度、玻璃效果及品牌文案。播放时会收起侧栏，终幕文字保持当前主题色。
+- 前五句可播放内置录音或使用系统 TTS；终幕欢迎语默认「欢迎使用 OttoPlex Harness」，使用系统 TTS，留空则不播报。保存后点「立即预览」可试听。
+- 动画结束或跳过后可打开新会话或已启用的侧栏插件页面；默认打开新会话。已选页面卸载时也回到新会话。
+- 设置保存在 `$DSH_HOME/ottoplex-startup.json`（通常是 `~/.dsh/ottoplex-startup.json`），不在仓库内。
+
+## 开发与验证
+
+在仓库根目录运行：
+
+```sh
+node scripts/build-preview.mjs         # 修改动画源码或素材后重新生成内嵌客户端
+node scripts/build-preview.mjs --check # 检查构建产物是否同步
+node test/host-routes.mjs              # 测试资源、配置和启动页注入
+python3 test/preview_browser.py        # 浏览器功能回归，需要 Python Playwright 和兼容的 Chrome
+```
+
+## 来源与权利说明
+
+启动动画改编自沈宏宏的 [dsh-startup-screen](https://github.com/6shenhonghong9/dsh-startup-screen)。上游代码的 MIT 许可见[许可证原文](THIRD_PARTY_LICENSE-dsh-startup-screen.txt)。该许可不自动覆盖 OttoPlex 品牌和第三方音频；素材来源和权利边界见[第三方声明](THIRD_PARTY_NOTICES.md)。

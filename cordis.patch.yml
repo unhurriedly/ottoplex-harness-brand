@@ -1,0 +1,3 @@
+- insert:
+    - id: ottoplex-harness-brand
+      name: '@local/ottoplex-harness-brand'
