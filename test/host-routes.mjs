@@ -53,7 +53,7 @@ assert.equal(config.defaults.welcomeSpeech, '欢迎使用 OttoPlex Harness')
 assert.equal(config.config.welcomeSpeech, config.defaults.welcomeSpeech)
 assert.equal(config.defaults.landingPage, 'new-session')
 assert.equal(config.config.landingPage, 'new-session', 'older configs inherit the default landing page')
-for (const landingPage of ['panel:fixture-gallery', 'panel:' + 'long-extension-panel-'.repeat(5), 'new-session']) {
+for (const landingPage of ['panel:fixture-gallery', 'panel:' + 'long-extension-panel-'.repeat(5), 'new-session', 'browser']) {
   const saved = await read(configPath, undefined, { landingPage })
   assert.equal(saved.status, 200)
   assert.equal(JSON.parse(saved.body).config.landingPage, landingPage)

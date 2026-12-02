@@ -31,6 +31,8 @@ MOUNT = """() => {
   window.doneDetails = [];
   window.landingCalls = [];
   window.sidebarToggles = 0;
+  window.browserCalls = [];
+  window.browserTabs = [];
   window.mountSidebar = () => {
     const frame = document.createElement('div');
     frame.id = 'shell-frame';
@@ -70,6 +72,23 @@ MOUNT = """() => {
       },
     },
     uiWorkspace: {startSession: () => landingCalls.push(['startSession'])},
+    sidebarRight: {
+      mounted: {getSnapshot: () => 'session-1'},
+      tabsIn: () => window.browserTabs.slice(),
+      openTab: (kind, options) => {
+        browserCalls.push(['openTab', kind, options?.params?.url ?? null]);
+        browserTabs.push({id: 'tab-' + (browserTabs.length + 1), kind});
+      },
+      focus: id => browserCalls.push(['focus', id]),
+      active: () => browserTabs[0],
+      isExpanded: () => true,
+      toggleExpanded() {},
+      commandTarget: () => ({paneId: 'pane-1'}),
+      toggleFullscreen: () => {
+        browserCalls.push(['fullscreen']);
+        document.querySelector('#shell-frame').setAttribute('data-rightbar-fullscreen', '');
+      },
+    },
     slots: {
       inject: (_name, register) => register(), register: (spec, fn) => slots.set(spec.id || spec.name, fn),
       entriesOfSlot: key => catalog[key] || [], getVersion: () => slotVersion,
@@ -186,11 +205,12 @@ def run(browser):
         page.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
         assert page.evaluate('sidebarToggles') == 0 and not page.locator(ROOT).count()
         page.evaluate('openPanel()')
-        selector = page.get_by_role('combobox', name='动画结束后打开', exact=True)
+        selector = page.get_by_role('combobox', name='动画启动时打开', exact=True)
         selector.wait_for()
         assert selector.input_value() == 'panel:media-desk'
         assert selector.locator('option').evaluate_all('options => options.map(o => [o.value,o.text])') == [
-            ['new-session', '新会话'], ['panel:media-desk', 'Media'], ['panel:library', 'Library']]
+            ['new-session', '新会话'], ['browser', '打开浏览器'],
+            ['panel:media-desk', 'Media'], ['panel:library', 'Library']]
         page.evaluate("setMain(['media-desk'])")
         selector.locator('option[value="panel:library"]').wait_for(state='detached')
         page.evaluate("setMain(['media-desk','library'])")
@@ -268,19 +288,18 @@ def run(browser):
             lines = page.evaluate('spoken.filter(x => x.finale)')
             assert lines == ([dict(text=text, lang=lang, rate=1.25, pitch=0.75, volume=0.5, finale=True)]
                              if lang else []), (text, lines)
-        assert page.evaluate('landingCalls') == [], 'Preview must not navigate the workspace'
+        assert page.evaluate('landingCalls') == [['selectPanel', 'media-desk']] * 7, page.evaluate('landingCalls')
         assert page.locator(collapsed).count() == 1 and page.evaluate('sidebarToggles') == 1, 'Do not reopen on completion or repeated preview'
-        assert page.evaluate('doneDetails') == [dict(landingPage='panel:media-desk', preview=True)] * 7
+        assert page.evaluate("doneDetails.map(d => [d.landingPage, d.preview])") == [['panel:media-desk', True]] * 7
         assert navigations == [URL], navigations
 
         # Exercise actual startup, not synthetic completion events. Remove a
         # panel while the splash is running to check availability at handoff.
         config.update(enabled=True, mode='always', voice=False, sound=False, requireInteraction=False)
-        for target, skip, remove, expected_call in [
-            ('panel:media-desk', False, False, ['selectPanel', 'media-desk']),
-            ('panel:library', True, False, ['selectPanel', 'library']),
-            ('panel:media-desk', True, True, ['startSession']),
-            ('new-session', True, False, ['startSession']),
+        for target, skip, expected_call in [
+            ('panel:media-desk', False, ['selectPanel', 'media-desk']),
+            ('panel:library', True, ['selectPanel', 'library']),
+            ('new-session', True, ['startSession']),
         ]:
             config['landingPage'] = target
             actual = context.new_page()
@@ -288,16 +307,31 @@ def run(browser):
             mount_page(actual, actual=True)
             actual.locator(ROOT).wait_for(timeout=8000)
             actual.locator(collapsed).wait_for(state='attached')
-            assert actual.evaluate('sidebarToggles') == 1 and actual.evaluate('landingCalls') == []
-            if remove:
-                actual.evaluate("setMain(['library'])")
+            assert actual.evaluate('sidebarToggles') == 1
+            assert actual.evaluate('landingCalls') == [expected_call], actual.evaluate('landingCalls')
             if skip:
                 actual.keyboard.press('Escape')
-            actual.wait_for_function('done && landingCalls.length', timeout=20000)
+            actual.wait_for_function('done', timeout=20000)
             assert actual.evaluate('landingCalls') == [expected_call]
             assert actual.locator(collapsed).count() == 1 and actual.evaluate('sidebarToggles') == 1
-            assert actual.evaluate('doneDetails') == [dict(landingPage=target, preview=False)]
+            assert actual.evaluate("doneDetails.map(d => [d.landingPage, d.preview])") == [[target, False]]
             actual.close()
+        # 「打开浏览器」：右栏打开（已有则聚焦）浏览器页并切全屏。
+        config.update(landingPage='browser', browserUrl='https://example.com/a?b=1')
+        browser_page = context.new_page()
+        browser_page.on('pageerror', lambda error: errors.append(str(error)))
+        mount_page(browser_page, actual=True)
+        browser_page.locator(ROOT).wait_for(timeout=8000)
+        browser_page.keyboard.press('Escape')
+        browser_page.wait_for_function('browserCalls.length >= 2', timeout=20000)
+        assert browser_page.evaluate('browserCalls') == [
+            ['openTab', 'browser', None], ['fullscreen']], browser_page.evaluate('browserCalls')
+        browser_page.evaluate("() => window.dispatchEvent(new CustomEvent('ottoplex-startup:done', "
+                         "{detail: {landingPage: 'browser', preview: false}}))")
+        browser_page.wait_for_function("browserCalls.some(call => call[0] === 'focus')", timeout=8000)
+        assert browser_page.evaluate('browserCalls')[-1] == ['focus', 'tab-1']
+        browser_page.close()
+        config.update(landingPage='new-session')
         # The host starts before the client; the shell can mount even later.
         for dispose in (False, True):
             host = context.new_page()
@@ -353,7 +387,7 @@ def run(browser):
         assert not errors and not unexpected, (errors, unexpected)
         print(f'PASS Chrome {browser.version}, plugin {version}, React {page.evaluate("React.version")}. '
               f'Brand decoded (3×256px), Escape and repeat, {" → ".join(expected)}, '
-              '7 previews without navigation, 4 actual startups, sidebar collapse and late mount/disposal, '
+              '7 previews that also open the landing page, 4 actual startups, sidebar collapse and late mount/disposal, '
               'late client handoff, 0 page errors, 0 unexpected requests.')
 
 

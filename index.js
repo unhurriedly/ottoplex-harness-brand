@@ -135,7 +135,7 @@ function normalize(input) {
       const s = String(value).trim()
       out[key] = /^#[0-9a-fA-F]{3,8}$/.test(s) ? s : DEFAULTS[key]
     } else if (key === 'landingPage') {
-      out[key] = typeof value === 'string' && (value === 'new-session' || /^panel:.+/.test(value)) ? value : DEFAULTS[key]
+      out[key] = typeof value === 'string' && (value === 'new-session' || value === 'browser' || /^panel:.+/.test(value)) ? value : DEFAULTS[key]
     } else if (TEXT_KEYS.includes(key)) {
       out[key] = String(value).slice(0, 64)
     } else {
