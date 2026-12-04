@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Yuxing Cloud Platform",
+    "description": "Opens the Yuxing Cloud Platform (platform.om-agent.cn) inside DSH. In the desktop app, the left-sidebar entry shows the site directly in the plugin page, preserving its current page and sign-in while switching Sessions; sign in again only after quitting the app. The Session-header icon opens it in a Browser tab beside the conversation. The in-app page is not an iframe, so the platform’s X-Frame-Options does not apply; downloads and permission prompts are refused. The web app opens the system browser instead."
+  }
+}
