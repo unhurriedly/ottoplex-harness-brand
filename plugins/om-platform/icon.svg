@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="御行云平台">
+  <rect width="64" height="64" rx="15" fill="#1C3F7A"/>
+  <rect x="12.5" y="17.5" width="39" height="29" rx="6" fill="none" stroke="#EAF1FB" stroke-width="3"/>
+  <path d="M21.5 27.5 27 32.5l-5.5 5" fill="none" stroke="#EAF1FB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M31.5 37.5h9" fill="none" stroke="#EAF1FB" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="46.5" cy="18" r="5.5" fill="#2FBF71" stroke="#1C3F7A" stroke-width="2.5"/>
+</svg>

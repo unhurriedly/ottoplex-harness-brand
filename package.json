@@ -10,6 +10,9 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.png"
   },
+  "dependencies": {
+    "@local/om-platform": "file:./plugins/om-platform"
+  },
   "files": [
     "index.js",
     "client.js",
@@ -17,6 +20,8 @@
     "locale/*.json",
     "icon.png",
     "lib/**/*",
+    "plugins/om-platform/**/*",
+    "README.md",
     "scripts/build-preview.mjs",
     "THIRD_PARTY_NOTICES.md",
     "THIRD_PARTY_LICENSE-dsh-startup-screen.txt"

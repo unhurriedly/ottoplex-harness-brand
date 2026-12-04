@@ -1,0 +1,5 @@
+- insert:
+    - id: om-platform
+      name: '@local/om-platform'
+      config:
+        url: 'https://platform.om-agent.cn/user-new/#/loginOm?yuxing'
